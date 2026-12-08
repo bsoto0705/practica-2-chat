@@ -1,41 +1,26 @@
-# Informe de pruebas — Frontend del chat
+# Informe de pruebas — Frontend
 
-**Fecha:** 2026-12-08
+**Fecha:** 8 de diciembre de 2026.
 
-**Alcance:** pruebas manuales del cliente React en el navegador integrado contra el backend y PostgreSQL locales.
-
-## Entorno observado
-
-- PostgreSQL 17 en Docker, contenedor saludable en `localhost:5433`.
-- Backend Bun, Express 5, Prisma 7 y Socket.IO en `http://localhost:3000`.
-- Frontend Vite en `http://localhost:5173`.
-- Prisma indicó que el esquema estaba al día antes de iniciar las pruebas.
-
-Se usaron tres cuentas nuevas de prueba y una conversación privada entre dos de ellas. No se incluyeron contraseñas ni tokens. La cuenta ajena intentó leer y escribir en esa conversación sin pertenecer a ella.
+**Entorno:** Chat en React y Vite, API en Bun y Express, Socket.IO y PostgreSQL 17. Se usaron dos sesiones de navegador con cuentas de prueba y una tercera cuenta ajena.
 
 ## Matriz de pruebas
 
-| Prueba | Resultado observado | Estado |
+| Prueba | Resultado esperado | Resultado real y evidencia |
 |---|---|---|
-| Registro y conexión | Se registraron tres cuentas desde la interfaz; las dos sesiones del chat mostraron «Chat conectado». | Superada |
-| Lista y creación de conversación | La primera sesión creó la conversación; la segunda actualizó la lista, la encontró y la abrió. | Superada |
-| Mensajería bidireccional | Ambas sesiones enviaron un mensaje por Socket.IO. Cada participante vio los dos mensajes en vivo, una sola vez. | Superada |
-| Persistencia tras recarga | Se recargó la primera pestaña y la sesión se mantuvo activa. Al abrir el chat, el historial recuperó los dos mensajes desde el backend. | Superada |
-| Mensaje durante ausencia | Se cerró la sesión de la primera cuenta; la segunda envió un mensaje y, al iniciar sesión de nuevo, la primera lo encontró en el historial. | Superada |
-| Autorización de usuario ajeno | Con una tercera cuenta, `GET /messages` y `POST /messages` respondieron HTTP 403 («No perteneces a esta conversación»). Conteo de mensajes: 2 antes y 2 después de esos intentos. | Superada |
-| Envío REST y evento Socket.IO | Un `POST /messages` autorizado respondió HTTP 201 y la otra sesión recibió `message:new` sin recargar. | Superada |
-| Entrada vacía o espacios | El botón Enviar permaneció deshabilitado con el campo vacío y con solo espacios. | Superada |
-| Diseño adaptable a móvil | El navegador integrado no aplicó el ancho de 390 px solicitado; su viewport siguió en 941 px. No se pudo comprobar visualmente el apilado en móvil. | No verificada |
-| Compilación | `bun --bun run build` había compilado correctamente el frontend (Vite 8.3.8, 53 módulos). | Superada |
+| Registro y sesión | Cada ventana muestra el usuario correcto. | Ambas cuentas se registraron y mostraron su nombre en sesiones separadas. La primera también salió y volvió a iniciar sesión. Figura 1. |
+| Envío bidireccional | Ambos reciben cada mensaje una sola vez sin recargar. | Las dos sesiones enviaron y recibieron los mensajes en vivo. Cada texto apareció una vez en ambas. Figura 1. |
+| Persistencia | El historial sigue disponible tras recargar y reabrir el chat. | Se recargó la primera sesión, se conservó el acceso y el historial devolvió los dos mensajes previos. Figura 2. |
+| Reconexión | El destinatario recupera por REST un mensaje enviado durante su ausencia. | Se cerró la primera sesión, la segunda envió un mensaje y, al volver a iniciar sesión y abrir el chat, el historial lo recuperó. Figura 2. |
+| Acceso ajeno | GET y POST devuelven 403 sin guardar el mensaje. | Ambos respondieron 403. La comprobación final mostró cuatro mensajes antes y después de los intentos. Figura 3. |
+| Diseño adaptable | Los paneles se apilan a ancho de teléfono y los controles siguen visibles. | En el navegador, con un marco de 390 px y 375 px útiles, ambos paneles se apilaron, Enviar siguió visible y el documento no tuvo desplazamiento horizontal. Figura 4. |
+| Entrada vacía | Enviar permanece desactivado con solo espacios. | El botón siguió desactivado con el campo vacío y con tres espacios. Observación directa en el navegador. |
+| Cruce REST y socket | La otra sesión recibe sin recargar un mensaje enviado por REST. | El POST autorizado devolvió 201 y la otra sesión recibió el mensaje en vivo. El historial lo conserva. Figuras 1 y 2. |
 
-## Evidencia visual
+**Compilación:** `bun --bun run build` terminó correctamente con Vite.
 
-El anexo del PDF contiene las vistas de ambos participantes con el historial recuperado y una captura de las respuestas de la API. En la verificación adicional del 8 de diciembre, el historial ya contenía cuatro mensajes y conservó los mismos cuatro después de que la cuenta ajena recibiera HTTP 403 en GET y POST. Las capturas omiten las credenciales y los encabezados de autorización.
+## Demostración breve
 
-## Demostración
+REST se usa para autenticarse, listar usuarios, crear y consultar conversaciones y recuperar el historial. Socket.IO envía `message:send` y distribuye `message:new` a los participantes conectados. El cliente combina historial, evento y confirmación por ID de mensaje. Así, cada envío aparece una sola vez aunque llegue por dos vías.
 
-REST gestiona el acceso, las conversaciones y la consulta del historial. Socket.IO entrega los mensajes en vivo. El cliente combina el historial, los eventos y las confirmaciones por ID de mensaje para evitar duplicados.
-
-## Datos creados para la prueba
-
-Las tres cuentas de prueba, la conversación y cuatro mensajes permanecen en la base local para que se pueda revisar el resultado. Los intentos ajenos de GET y POST no insertaron mensajes.
+El componente `Chat` mantiene la conversación elegida, el historial y el borrador. Pasa los datos y las funciones mediante props. `ConversationSidebar` muestra la lista y comunica la selección, `MessageList` muestra los mensajes, `MessageComposer` recibe el borrador y llama a la función de envío, y `ConnectionBadge` refleja el estado de conexión.
