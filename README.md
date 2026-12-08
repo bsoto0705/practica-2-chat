@@ -12,5 +12,5 @@ La [colección de Postman](backend/postman/chat-backend.postman_collection.json)
 
 ## Informes de entrega
 
-- [Informe de pruebas del backend](output/pdf/INFORME-PRUEBAS-BACKEND.pdf)
-- [Informe de pruebas del frontend](output/pdf/INFORME-PRUEBAS-FRONTEND.pdf)
+- [Informe de pruebas del backend](backend/INFORME-PRUEBAS.md)
+- [Informe de pruebas del frontend](frontend/INFORME-PRUEBAS.md)
