@@ -8,12 +8,12 @@
 
 | Prueba | Resultado esperado | Resultado real | Evidencia |
 |---|---|---|---|
-| Registro y login | HTTP 201 en registro y 200 en login. | Registro 201 y login 200. El registro creó un usuario y la respuesta pública excluyó la contraseña. | E1 |
+| Registro y login | HTTP 201 en registro y 200 en login. | Registro 201 y login 200, sin contraseña en el usuario devuelto. En Postman, un correo válido con contraseña incorrecta devolvió 401 y la consulta autenticada a usuarios devolvió 200. | E1, figuras 4 y 5 |
 | Correo duplicado | HTTP 409 sin crear otro usuario. | HTTP 409. El conteo de usuarios se mantuvo. | E1 |
 | Token ausente o inválido | HTTP 401 en REST y rechazo en Socket.IO. | REST devolvió 401 en ambos casos. Socket.IO rechazó la conexión sin token o con token inválido. | E1, figura 2 |
 | Mensaje vacío | Rechazo sin insertar. | REST devolvió 400. Socket.IO respondió `ok=false`. No hubo registro nuevo ni evento. | E1 |
 | Envío bidireccional | Ambos clientes reciben los mensajes. | Junior envió tres mensajes y Ana otros tres. Ambos terminales mostraron los seis una vez. | E2 |
-| Envío desde REST | El cliente conectado recibe `message:new`. | El POST devolvió 201. Los dos clientes conectados recibieron el mensaje y Prisma contó una sola inserción. | E2 |
+| Envío desde REST | El cliente conectado recibe `message:new`. | Postman devolvió 201. El cliente de terminal de Prueba Dos, conectado antes del POST, imprimió el mismo mensaje. Ambas sesiones del navegador lo recibieron en vivo. La auditoría anterior verificó una sola inserción por envío. | E2, figura 6 y salida del cliente |
 | Usuario ajeno | HTTP 403 en REST, rechazo por evento y sin inserción. | GET y POST devolvieron 403. El evento de envío fue rechazado y no se insertó ni difundió el intento. | E1, figura 3 |
 | Persistencia | El historial conserva los mensajes tras reiniciar el backend. | El historial conservó el primer mensaje de Junior y el envío REST después del reinicio. | E3 |
 | Paginación | Con `limit=2`, se recupera la página anterior sin repetir IDs. | Se obtuvieron ocho mensajes en cuatro páginas de dos, con ocho IDs únicos. La última página no devolvió un cursor de continuación. | E3 |
@@ -25,7 +25,7 @@
 - **E2. Dos terminales y recuperación.** Ambos clientes conectaron, enviaron tres mensajes y mostraron los seis una sola vez. El historial devolvió HTTP 200 para el mensaje enviado durante la desconexión. El envío REST devolvió 201 y generó `message:new` para ambos clientes con una sola inserción.
 - **E3. Persistencia y paginación.** Tras reiniciar, el servidor respondió al chequeo de salud y devolvió en el historial los mensajes previos. La consulta con `limit=2` devolvió cuatro páginas, ocho IDs únicos y ningún cursor al final.
 
-El registro automatizado de octubre reportó 84 de 84 comprobaciones aprobadas. La colección reportó 17 de 17 aserciones en Postman Desktop en esa auditoría. Las figuras documentan tres solicitudes repetidas en Postman Desktop en diciembre.
+El registro automatizado de octubre reportó 84 de 84 comprobaciones aprobadas. La colección reportó 17 de 17 aserciones en Postman Desktop en esa auditoría. Las figuras documentan solicitudes observadas en Postman Desktop el 8 de diciembre.
 
 ## Respuestas de análisis
 
